@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NumericalSolver — Métodos Numéricos</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">∫</div>
+        <div>
+          <div class="logo-text">Numerical<span>Solver</span></div>
+          <div class="logo-sub">Métodos Numéricos · Flask + Python</div>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="badge">Python + Flask</span>
+        <span class="badge accent">3 Métodos</span>
+        <span class="badge green">9 Ejercicios</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- METHOD TABS -->
+  <div class="method-tabs">
+    <button class="tab-btn active" data-method="newton" onclick="switchMethod('newton')">
+      <span class="dot dot-newton"></span>Newton-Raphson
+    </button>
+    <button class="tab-btn" data-method="secant" onclick="switchMethod('secant')">
+      <span class="dot dot-secant"></span>Método Secante
+    </button>
+    <button class="tab-btn" data-method="fixed_point" onclick="switchMethod('fixed_point')">
+      <span class="dot dot-fixed"></span>Punto Fijo
+    </button>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- LEFT: Input Panel -->
+    <div class="input-panel">
+
+      <!-- Newton-Raphson -->
+      <div class="method-section active" id="section-newton">
+        <div class="card">
+          <div class="card-title">Configuración</div>
+          <div class="method-info">
+            <strong class="newton-color">Newton-Raphson</strong> — Usa f(x) y su derivada para convergencia cuadrática.
+            <span class="formula">x₁ = x₀ − f(x₀) / f′(x₀)</span>
+          </div>
+          <div class="form-group">
+            <label>Función f(x)</label>
+            <input type="text" id="nr-fx" value="x^3 - 2*x - 5">
+            <div class="input-hint">Usa: sin, cos, log, sqrt, exp, ^ para potencias</div>
+          </div>
+          <div class="form-group">
+            <label>Derivada f′(x)</label>
+            <input type="text" id="nr-dfx" value="3*x^2 - 2">
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>x₀ inicial</label><input type="number" id="nr-x0" value="2" step="any"></div>
+            <div class="form-group"><label>Tolerancia</label><input type="number" id="nr-tol" value="0.0001" step="any"></div>
+          </div>
+          <div class="form-group"><label>Máx. iteraciones</label><input type="number" id="nr-maxiter" value="50" min="1" max="500"></div>
+          <button class="btn-run newton" onclick="runMethod('newton')">▶ Ejecutar Newton-Raphson</button>
+
+          <div class="presets">
+            <div class="presets-title">Ejercicios de ejemplo</div>
+            {% for p in presets.newton %}
+            <div class="preset-btn" onclick='loadPreset({{ p | tojson }}, "newton")'>
+              <div class="preset-name">{{ p.title }}</div>
+              <div class="preset-desc">{{ p.description }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Secante -->
+      <div class="method-section" id="section-secant">
+        <div class="card">
+          <div class="card-title">Configuración</div>
+          <div class="method-info">
+            <strong class="secant-color">Método Secante</strong> — Aproxima la derivada con dos puntos. No requiere f′(x).
+            <span class="formula">x₂ = x₁ − f(x₁)·(x₁−x₀) / (f(x₁)−f(x₀))</span>
+          </div>
+          <div class="form-group">
+            <label>Función f(x)</label>
+            <input type="text" id="sec-fx" value="x^3 - 2*x - 5">
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>x₀</label><input type="number" id="sec-x0" value="1" step="any"></div>
+            <div class="form-group"><label>x₁</label><input type="number" id="sec-x1" value="3" step="any"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Tolerancia</label><input type="number" id="sec-tol" value="0.0001" step="any"></div>
+            <div class="form-group"><label>Máx. iteraciones</label><input type="number" id="sec-maxiter" value="50" min="1" max="500"></div>
+          </div>
+          <button class="btn-run secant" onclick="runMethod('secant')">▶ Ejecutar Método Secante</button>
+
+          <div class="presets">
+            <div class="presets-title">Ejercicios de ejemplo</div>
+            {% for p in presets.secant %}
+            <div class="preset-btn" onclick='loadPreset({{ p | tojson }}, "secant")'>
+              <div class="preset-name">{{ p.title }}</div>
+              <div class="preset-desc">{{ p.description }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Punto Fijo -->
+      <div class="method-section" id="section-fixed_point">
+        <div class="card">
+          <div class="card-title">Configuración</div>
+          <div class="method-info">
+            <strong class="fixed-color">Punto Fijo</strong> — Reescribe f(x)=0 como x=g(x) e itera sucesivamente.
+            <span class="formula">x₁ = g(x₀)</span>
+          </div>
+          <div class="form-group">
+            <label>Función iterativa g(x)</label>
+            <input type="text" id="fp-gx" value="(2*x + 5)^(1/3)">
+            <div class="input-hint">Debe cumplir |g′(x)| &lt; 1 cerca de la raíz</div>
+          </div>
+          <div class="form-group">
+            <label>Función original f(x)</label>
+            <input type="text" id="fp-fx" value="x^3 - 2*x - 5">
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>x₀ inicial</label><input type="number" id="fp-x0" value="2" step="any"></div>
+            <div class="form-group"><label>Tolerancia</label><input type="number" id="fp-tol" value="0.0001" step="any"></div>
+          </div>
+          <div class="form-group"><label>Máx. iteraciones</label><input type="number" id="fp-maxiter" value="50" min="1" max="500"></div>
+          <button class="btn-run fixed" onclick="runMethod('fixed_point')">▶ Ejecutar Punto Fijo</button>
+
+          <div class="presets">
+            <div class="presets-title">Ejercicios de ejemplo</div>
+            {% for p in presets.fixed_point %}
+            <div class="preset-btn" onclick='loadPreset({{ p | tojson }}, "fixed_point")'>
+              <div class="preset-name">{{ p.title }}</div>
+              <div class="preset-desc">{{ p.description }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /input-panel -->
+
+    <!-- RIGHT: Results Panel -->
+    <div class="results-panel">
+
+      <!-- Placeholder -->
+      <div class="placeholder" id="placeholder">
+        <div class="placeholder-icon">⚡</div>
+        <div class="placeholder-text">Configura los parámetros o elige un ejercicio de ejemplo y ejecuta el método para ver el desarrollo completo paso a paso.</div>
+      </div>
+
+      <!-- Error -->
+      <div class="error-box" id="error-box"></div>
+
+      <!-- Loading -->
+      <div class="loading-box" id="loading-box">
+        <div class="spinner"></div>
+        <span>Calculando...</span>
+      </div>
+
+      <!-- Summary card -->
+      <div class="result-summary card" id="result-summary" style="display:none">
+        <div class="card-title">Resultado Final</div>
+        <div class="summary-grid">
+          <div class="summary-stat">
+            <div class="stat-label">Raíz Aproximada</div>
+            <div class="stat-value accent" id="stat-root">—</div>
+          </div>
+          <div class="summary-stat">
+            <div class="stat-label">f(raíz)</div>
+            <div class="stat-value" id="stat-froot">—</div>
+          </div>
+          <div class="summary-stat">
+            <div class="stat-label">Iteraciones</div>
+            <div class="stat-value" id="stat-iters">—</div>
+          </div>
+          <div class="summary-stat">
+            <div class="stat-label">Estado</div>
+            <div class="stat-value" id="stat-status">—</div>
+          </div>
+        </div>
+        <div class="conv-bar"><div class="conv-fill" id="conv-fill"></div></div>
+
+        <!-- Export buttons -->
+        <div class="export-row">
+          <span class="export-label">Exportar:</span>
+          <button class="btn-export pdf" onclick="exportPDF()">📄 PDF</button>
+          <button class="btn-export excel" onclick="exportExcel()">📊 Excel</button>
+        </div>
+      </div>
+
+      <!-- Graficas -->
+      <div class="charts-row" id="charts-row" style="display:none">
+        <div class="chart-card">
+          <div class="chart-title">Gráfica de f(x)</div>
+          <img id="plot-img" src="" alt="Gráfica f(x)">
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Convergencia del Error</div>
+          <img id="conv-img" src="" alt="Convergencia">
+        </div>
+      </div>
+
+      <!-- Steps wrapper -->
+      <div class="steps-wrapper card" id="steps-wrapper" style="display:none">
+        <div class="steps-header">
+          <div class="steps-title">Desarrollo paso a paso</div>
+          <div class="steps-controls">
+            <span class="iter-badge" id="iter-count">0 iteraciones</span>
+            <div class="view-toggle">
+              <button class="vt-btn active" id="btn-steps" onclick="setView('steps')">Paso a paso</button>
+              <button class="vt-btn" id="btn-table" onclick="setView('table')">Tabla</button>
+            </div>
+          </div>
+        </div>
+        <div id="steps-body" class="steps-body"></div>
+        <div id="table-body" class="table-body" style="display:none">
+          <div class="table-scroll">
+            <table><thead id="t-head"></thead><tbody id="t-body"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /results-panel -->
+  </div><!-- /main-grid -->
+</div><!-- /container -->
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
